@@ -114,7 +114,7 @@ export async function ingestEnterpriseMetrics(db, client, enterprise, opts = {})
 
         s.logUpsert.run({
           scope_type: 'enterprise', scope_name: enterprise,
-          report_type: 'enterprise-1-day', report_date: report.date ?? null,
+          report_type: 'enterprise-1-day', report_date: report.date ?? '',
           rows_inserted: inserted, rows_skipped: skipped,
           status: 'ok', error_message: null,
         });
@@ -129,7 +129,7 @@ export async function ingestEnterpriseMetrics(db, client, enterprise, opts = {})
 
       s.logUpsert.run({
         scope_type: 'enterprise', scope_name: enterprise,
-        report_type: 'enterprise-1-day', report_date: null,
+        report_type: 'enterprise-1-day', report_date: '',
         rows_inserted: inserted, rows_skipped: skipped,
         status: 'ok', error_message: null,
       });
@@ -138,7 +138,7 @@ export async function ingestEnterpriseMetrics(db, client, enterprise, opts = {})
     console.error(`[ingest/enterprise] Failed for ${enterprise}: ${err.message}`);
     s.logUpsert.run({
       scope_type: 'enterprise', scope_name: enterprise,
-      report_type: 'enterprise-1-day', report_date: null,
+      report_type: 'enterprise-1-day', report_date: '',
       rows_inserted: 0, rows_skipped: 0,
       status: 'error', error_message: err.message,
     });
@@ -173,7 +173,7 @@ export async function ingestOrgMetrics(db, client, org, opts = {}) {
 
         s.logUpsert.run({
           scope_type: 'org', scope_name: org,
-          report_type: 'org-1-day', report_date: report.date ?? null,
+          report_type: 'org-1-day', report_date: report.date ?? '',
           rows_inserted: inserted, rows_skipped: skipped,
           status: 'ok', error_message: null,
         });
@@ -186,14 +186,14 @@ export async function ingestOrgMetrics(db, client, org, opts = {}) {
       totalSkipped  += skipped;
 
       s.logUpsert.run({
-        scope_type: 'org', scope_name: org, report_type: 'org-1-day', report_date: null,
+        scope_type: 'org', scope_name: org, report_type: 'org-1-day', report_date: '',
         rows_inserted: inserted, rows_skipped: skipped, status: 'ok', error_message: null,
       });
     }
   } catch (err) {
     console.error(`[ingest/org] Failed for ${org}: ${err.message}`);
     s.logUpsert.run({
-      scope_type: 'org', scope_name: org, report_type: 'org-1-day', report_date: null,
+      scope_type: 'org', scope_name: org, report_type: 'org-1-day', report_date: '',
       rows_inserted: 0, rows_skipped: 0, status: 'error', error_message: err.message,
     });
   }
@@ -244,7 +244,7 @@ async function _ingestUsers(db, client, scopeType, scopeName, opts) {
         totalSkipped  += skipped;
         s.logUpsert.run({
           scope_type: scopeType, scope_name: scopeName,
-          report_type: 'users-1-day', report_date: report.date ?? null,
+          report_type: 'users-1-day', report_date: report.date ?? '',
           rows_inserted: inserted, rows_skipped: skipped, status: 'ok', error_message: null,
         });
       }
@@ -255,7 +255,7 @@ async function _ingestUsers(db, client, scopeType, scopeName, opts) {
       console.warn(`[ingest/users] No report-links API available for ${scopeName}. Per-user ingestion skipped.`);
       s.logUpsert.run({
         scope_type: scopeType, scope_name: scopeName,
-        report_type: 'users-1-day', report_date: null,
+        report_type: 'users-1-day', report_date: '',
         rows_inserted: 0, rows_skipped: 0,
         status: 'ok', error_message: 'No report-links endpoint found; skipped',
       });
@@ -264,7 +264,7 @@ async function _ingestUsers(db, client, scopeType, scopeName, opts) {
     console.error(`[ingest/users] Failed for ${scopeName}: ${err.message}`);
     s.logUpsert.run({
       scope_type: scopeType, scope_name: scopeName,
-      report_type: 'users-1-day', report_date: null,
+      report_type: 'users-1-day', report_date: '',
       rows_inserted: 0, rows_skipped: 0, status: 'error', error_message: err.message,
     });
   }
@@ -293,21 +293,21 @@ export async function ingestOrgUserTeams(db, client, org, opts = {}) {
         totalSkipped  += skipped;
         s.logUpsert.run({
           scope_type: 'org', scope_name: org,
-          report_type: 'user-teams-1-day', report_date: report.date ?? null,
+          report_type: 'user-teams-1-day', report_date: report.date ?? '',
           rows_inserted: inserted, rows_skipped: skipped, status: 'ok', error_message: null,
         });
       }
     } else {
       console.warn(`[ingest/user-teams] No report-links API available for ${org}. User-teams ingestion skipped.`);
       s.logUpsert.run({
-        scope_type: 'org', scope_name: org, report_type: 'user-teams-1-day', report_date: null,
+        scope_type: 'org', scope_name: org, report_type: 'user-teams-1-day', report_date: '',
         rows_inserted: 0, rows_skipped: 0, status: 'ok', error_message: 'No report-links endpoint found; skipped',
       });
     }
   } catch (err) {
     console.error(`[ingest/user-teams] Failed for ${org}: ${err.message}`);
     s.logUpsert.run({
-      scope_type: 'org', scope_name: org, report_type: 'user-teams-1-day', report_date: null,
+      scope_type: 'org', scope_name: org, report_type: 'user-teams-1-day', report_date: '',
       rows_inserted: 0, rows_skipped: 0, status: 'error', error_message: err.message,
     });
   }

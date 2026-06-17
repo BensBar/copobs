@@ -64,7 +64,7 @@ body {
   transition: background 0.15s, color 0.15s;
 }
 .nav-item:hover { background: var(--bg3); color: var(--text); }
-.nav-item.active { background: var(--accent)1a; color: var(--accent); font-weight: 600; }
+.nav-item.active { background: rgba(88, 166, 255, 0.1); color: var(--accent); font-weight: 600; }
 .nav-icon { font-size: 16px; }
 
 .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }

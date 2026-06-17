@@ -61,6 +61,14 @@ function render() {
 }
 
 /* ── API helpers ─────────────────────────────────────────────────────────────── */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 async function api(path) {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
@@ -96,7 +104,7 @@ function noData(msg = 'No data yet.', cmd = 'node ingest/run-daily.mjs') {
 async function renderEnterprise(days) {
   let data;
   try { data = await api(`/api/enterprise?days=${days}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   if (!data.enterprise) {
     setContent(noData('GITHUB_ENTERPRISE not configured.', 'cp .env.example .env && edit .env'));
@@ -146,7 +154,7 @@ async function renderEnterprise(days) {
 async function renderOrgs(days) {
   let data;
   try { data = await api(`/api/orgs`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   if (!data.orgs?.length) {
     setContent(noData('No organizations configured.', 'Set GITHUB_ORGS= in .env'));
@@ -185,7 +193,7 @@ async function renderOrgs(days) {
 async function renderOrgDetail(org, days) {
   let data;
   try { data = await api(`/api/orgs/${org}?days=${days}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   const u = data.seat_utilization;
   const cards = `<div class="cards">
@@ -237,7 +245,7 @@ async function renderTeams(days) {
 
   let data;
   try { data = await api(`/api/teams/${org}?days=${days}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   const orgSelector = orgs.length > 1
     ? `<select onchange="switchOrg(this.value)" style="margin-bottom:16px">
@@ -273,7 +281,7 @@ async function renderTeams(days) {
 async function renderTeamDetail(org, team, days) {
   let data;
   try { data = await api(`/api/teams/${org}/${team}?days=${days}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   const trend = data.trend?.length
     ? sparklineChart(`Team: ${team}`, data.trend, 'day', ['active_users', 'ide_completions_accepts'], ['Active', 'Accepts'], ['#58a6ff', '#3fb950'])
@@ -316,7 +324,7 @@ async function renderUsers(days) {
   const filter = document.querySelector('[data-user-filter].active')?.dataset.userFilter ?? '';
   let data;
   try { data = await api(`/api/users/${org}?limit=50&filter=${filter}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   const orgSelector = orgs.length > 1
     ? `<select onchange="switchOrg(this.value)" style="margin-bottom:16px">
@@ -362,7 +370,7 @@ async function renderUsers(days) {
 async function renderUserDetail(org, username, days) {
   let data;
   try { data = await api(`/api/users/${org}/${username}?days=${days}`); }
-  catch (e) { setContent(`<div class="error">${e.message}</div>`); return; }
+  catch (e) { setContent(`<div class="error">${escHtml(e.message)}</div>`); return; }
 
   const seat = data.seat;
   const daysAgo = data.days_since_active;
@@ -435,11 +443,11 @@ function sparklineChart(title, data, xKey, yKeys, labels, colors) {
   // X-axis labels (every nth to avoid crowding)
   const every = Math.max(1, Math.floor(data.length / 6));
   const xAxisLabels = xLabels
-    .filter((_, i) => i % every === 0 || i === data.length - 1)
-    .map((lbl, idx) => {
-      const origIdx = idx * every;
-      return `<text x="${x(origIdx).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#8b949e">${lbl.slice(5)}</text>`;
-    }).join('');
+    .map((lbl, i) => ({ lbl, i }))
+    .filter(({ i }) => i % every === 0 || i === data.length - 1)
+    .map(({ lbl, i }) =>
+      `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#8b949e">${lbl.slice(5)}</text>`
+    ).join('');
 
   // Y-axis ticks
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map(frac => {

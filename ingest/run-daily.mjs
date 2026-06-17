@@ -55,7 +55,9 @@ const args = process.argv.slice(2);
 function getFlag(name) {
   const idx = args.indexOf(name);
   if (idx !== -1) {
-    return args[idx + 1] ?? true;
+    const next = args[idx + 1];
+    // Only use the next arg as the value if it exists and doesn't look like a flag itself
+    return (next && !next.startsWith('--')) ? next : null;
   }
   return null;
 }

@@ -24,8 +24,8 @@ if (existsSync(envPath)) {
 }
 
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import { getDb } from '../db/client.mjs';
-import { isLoggedIn } from '../lib/oauth.mjs';
 import enterpriseRouter from './routes/enterprise.mjs';
 import orgsRouter from './routes/orgs.mjs';
 import teamsRouter from './routes/teams.mjs';
@@ -33,9 +33,17 @@ import usersRouter from './routes/users.mjs';
 
 const app  = express();
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
+const requestLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // Initialise DB on startup
 getDb();
+
+app.use(requestLimiter);
 
 // Static files
 app.use(express.static(resolve(__dirname, 'public')));
@@ -59,7 +67,6 @@ app.get('/api/health', (req, res) => {
   };
   res.json({
     status: 'ok',
-    authenticated: isLoggedIn(),
     enterprise: process.env.GITHUB_ENTERPRISE ?? null,
     orgs: (process.env.GITHUB_ORGS ?? '').split(',').filter(Boolean),
     record_counts: counts,

@@ -43,7 +43,7 @@ router.get('/', (req, res) => {
 router.get('/:org', (req, res) => {
   const db  = getDb();
   const org = req.params.org;
-  const days = parseInt(req.query.days ?? '30', 10);
+  const days = Math.max(1, Math.min(365, parseInt(req.query.days ?? '30', 10) || 30));
 
   const since = new Date();
   since.setDate(since.getDate() - days);

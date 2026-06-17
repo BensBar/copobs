@@ -14,7 +14,7 @@ const router = Router();
 router.get('/:org', (req, res) => {
   const db  = getDb();
   const org = req.params.org;
-  const days = parseInt(req.query.days ?? '7', 10);
+  const days = Math.max(1, Math.min(365, parseInt(req.query.days ?? '7', 10) || 7));
 
   const since = new Date();
   since.setDate(since.getDate() - days);
@@ -60,7 +60,7 @@ router.get('/:org', (req, res) => {
 router.get('/:org/:team', (req, res) => {
   const db  = getDb();
   const { org, team } = req.params;
-  const days = parseInt(req.query.days ?? '30', 10);
+  const days = Math.max(1, Math.min(365, parseInt(req.query.days ?? '30', 10) || 30));
 
   const since = new Date();
   since.setDate(since.getDate() - days);
@@ -79,7 +79,7 @@ router.get('/:org/:team', (req, res) => {
   // Members visible on the most recent day
   const latestDay = metrics[metrics.length - 1]?.day;
   const members = latestDay ? db.prepare(`
-    SELECT ut.user_id, u.ide_completions_accepts, u.ide_chat_turns, u.last_activity_at
+    SELECT ut.user_id, u.ide_completions_accepts, u.ide_chat_turns
     FROM usage_user_teams_daily ut
     LEFT JOIN usage_user_daily u
       ON u.day = ut.day AND u.scope_name = ut.scope_name AND u.user_id = ut.user_id

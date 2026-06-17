@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS derived_team_daily (
   org                       TEXT    NOT NULL,
   team_slug                 TEXT    NOT NULL,
   team_id                   TEXT,
-  member_count              INTEGER, -- users in team with any usage that day
+  member_count              INTEGER, -- users from user-teams report joined to usage that day
   active_users              INTEGER, -- users with completions or chat activity
   ide_completions_accepts   INTEGER,
   ide_completions_turns     INTEGER,

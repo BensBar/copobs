@@ -13,8 +13,8 @@ const router = Router();
 router.get('/:org', (req, res) => {
   const db  = getDb();
   const org = req.params.org;
-  const limit  = Math.min(parseInt(req.query.limit  ?? '100', 10), 500);
-  const offset = parseInt(req.query.offset ?? '0', 10);
+  const limit  = Math.min(Math.max(0, parseInt(req.query.limit  ?? '100', 10) || 100), 500);
+  const offset = Math.max(0, parseInt(req.query.offset ?? '0',   10) || 0);
   const filter = req.query.filter; // 'inactive' | 'active'
 
   // Get latest snapshot
@@ -47,10 +47,11 @@ router.get('/:org', (req, res) => {
       u.day AS latest_usage_day
     FROM seat_assignments sa
     LEFT JOIN (
-      SELECT user_id, MAX(day) AS day, ide_completions_accepts, ide_chat_turns, dotcom_chat_turns
-      FROM usage_user_daily
-      WHERE scope_name = ?
-      GROUP BY user_id
+      SELECT ud.user_id, ud.day, ud.ide_completions_accepts, ud.ide_chat_turns, ud.dotcom_chat_turns
+      FROM (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day DESC) AS rn
+        FROM usage_user_daily WHERE scope_name = ?
+      ) ud WHERE ud.rn = 1
     ) u ON u.user_id = sa.user_login
     WHERE sa.snapshot_id = ? ${inactiveClause}
     ORDER BY sa.last_activity_at DESC NULLS LAST
@@ -69,7 +70,7 @@ router.get('/:org', (req, res) => {
 router.get('/:org/:username', (req, res) => {
   const db  = getDb();
   const { org, username } = req.params;
-  const days = parseInt(req.query.days ?? '30', 10);
+  const days = Math.max(1, Math.min(365, parseInt(req.query.days ?? '30', 10) || 30));
 
   const since = new Date();
   since.setDate(since.getDate() - days);

@@ -18,8 +18,8 @@ router.get('/', (req, res) => {
     return res.json({ enterprise: null, message: 'GITHUB_ENTERPRISE not configured.' });
   }
 
-  // Last 30 days of daily metrics
-  const days = parseInt(req.query.days ?? '30', 10);
+  // Last N days of daily metrics — validate to guard against NaN/unreasonable values
+  const days = Math.max(1, Math.min(365, parseInt(req.query.days ?? '30', 10) || 30));
   const since = new Date();
   since.setDate(since.getDate() - days);
   const sinceStr = since.toISOString().split('T')[0];
