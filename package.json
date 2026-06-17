@@ -1,0 +1,24 @@
+{
+  "name": "copilot-observability",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MVP app for tracking GitHub Copilot adoption at enterprise, org, team, and user levels",
+  "engines": {
+    "node": ">=20.19.0 <21 || >=22.12.0"
+  },
+  "scripts": {
+    "ingest": "node ingest/run-daily.mjs",
+    "serve": "node server/index.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  },
+  "devDependencies": {
+    "vitest": "4.1.4"
+  }
+}

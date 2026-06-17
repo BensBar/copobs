@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copilot Observability</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo">🤖</span>
+        <span class="logo-text">Copilot Obs</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="enterprise">
+          <span class="nav-icon">🏢</span> Enterprise
+        </li>
+        <li class="nav-item" data-view="orgs">
+          <span class="nav-icon">🏛️</span> Organizations
+        </li>
+        <li class="nav-item" data-view="teams">
+          <span class="nav-icon">👥</span> Teams
+        </li>
+        <li class="nav-item" data-view="users">
+          <span class="nav-icon">👤</span> Users
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="/api/health" target="_blank" class="health-link">🟢 Health</a>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main id="main">
+      <header id="top-bar">
+        <h1 id="page-title">Enterprise Summary</h1>
+        <div class="top-bar-actions">
+          <select id="days-filter">
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+          <button id="refresh-btn">↻ Refresh</button>
+        </div>
+      </header>
+
+      <div id="content">
+        <div class="loading">Loading…</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
